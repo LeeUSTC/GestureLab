@@ -1,0 +1,69 @@
+{
+  "split": "val",
+  "images": 2000,
+  "conf": 0.65,
+  "iou": 0.5,
+  "weights_sha256": "68c785fbfcc8a1e5bf7532f889ec2726e00fa3fce5f723a34a52250a80bd3e3a",
+  "results": {
+    "clean": {
+      "tp": 1499,
+      "fp": 4,
+      "fn": 1,
+      "lost": 0,
+      "gained": 0,
+      "negative_errors": 4,
+      "misses": {
+        "palm": 0,
+        "peace": 1,
+        "fist": 0
+      },
+      "precision": 0.9973386560212908,
+      "recall": 0.9993333333333333
+    },
+    "gamma_1.55": {
+      "tp": 1494,
+      "fp": 4,
+      "fn": 6,
+      "lost": 5,
+      "gained": 0,
+      "negative_errors": 3,
+      "misses": {
+        "palm": 2,
+        "peace": 3,
+        "fist": 1
+      },
+      "precision": 0.9973297730307076,
+      "recall": 0.996
+    },
+    "noise_0.032": {
+      "tp": 1498,
+      "fp": 3,
+      "fn": 2,
+      "lost": 2,
+      "gained": 1,
+      "negative_errors": 3,
+      "misses": {
+        "palm": 1,
+        "peace": 1,
+        "fist": 0
+      },
+      "precision": 0.9980013324450366,
+      "recall": 0.9986666666666667
+    },
+    "horizontal_blur_7": {
+      "tp": 1491,
+      "fp": 4,
+      "fn": 9,
+      "lost": 8,
+      "gained": 0,
+      "negative_errors": 4,
+      "misses": {
+        "palm": 1,
+        "peace": 7,
+        "fist": 1
+      },
+      "precision": 0.9973244147157191,
+      "recall": 0.994
+    }
+  }
+}

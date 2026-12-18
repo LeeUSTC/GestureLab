@@ -1,0 +1,55 @@
+{
+  "pan": {
+    "trials": 80,
+    "unlocked": {
+      "range_pct": 7.928825,
+      "displacement": 0.262537,
+      "final_ratio": 0.999851
+    },
+    "locked": {
+      "range_pct": 0.0,
+      "displacement": 0.262537,
+      "final_ratio": 1.0
+    }
+  },
+  "zoom": {
+    "trials": 4,
+    "unlocked": {
+      "range_pct": 28.335361,
+      "displacement": 0.0,
+      "final_ratio": 1.283354
+    },
+    "locked": {
+      "range_pct": 28.335361,
+      "displacement": 0.0,
+      "final_ratio": 1.283354
+    }
+  },
+  "combined": {
+    "trials": 4,
+    "unlocked": {
+      "range_pct": 28.335361,
+      "displacement": 0.262537,
+      "final_ratio": 1.283354
+    },
+    "locked": {
+      "range_pct": 0.0,
+      "displacement": 0.262537,
+      "final_ratio": 1.0
+    }
+  },
+  "recorded": {
+    "frames": 275,
+    "duration_s": 13.63348,
+    "unlocked": {
+      "range_pct": 50.785740137440335,
+      "displacement": 0.36585878279743905,
+      "final_ratio": 1.3682829144214852
+    },
+    "locked": {
+      "range_pct": 2.272480234728702,
+      "displacement": 0.3246162069329966,
+      "final_ratio": 0.977275197652713
+    }
+  }
+}

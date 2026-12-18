@@ -10,3 +10,15 @@ data/
 .venv/
 .local/
 traces/
+
+# Optional local launch shortcuts and private traces
+/*.cmd
+/saturn.html
+*.bundle
+*.zip
+*.pdf
+*.docx
+*.jsonl
+*.mp4
+*.avi
+*.mkv
