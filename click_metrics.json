@@ -1,0 +1,51 @@
+{
+  "frames": 1963,
+  "seconds": 77.854,
+  "start_frames": [
+    1084,
+    1184,
+    1257,
+    1389,
+    1450,
+    1504,
+    1572,
+    1638
+  ],
+  "window_s": 1.8,
+  "raw": {
+    "total": 234,
+    "counts": [
+      37,
+      29,
+      41,
+      28,
+      20,
+      20,
+      43,
+      16
+    ],
+    "misses": 0,
+    "additional": 226,
+    "outside": 0,
+    "additional_per_min": 174.17,
+    "median_ms": 0.0
+  },
+  "state": {
+    "total": 8,
+    "counts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "misses": 0,
+    "additional": 0,
+    "outside": 0,
+    "additional_per_min": 0.0,
+    "median_ms": 177.0
+  }
+}

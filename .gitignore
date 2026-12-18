@@ -1,0 +1,12 @@
+.codegraph/
+__pycache__/
+*.pt
+*.onnx
+runs/
+data/
+*.log
+*.mp4
+.env
+.venv/
+.local/
+traces/

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GestureLab · 土星观测台</title>
+<style>
+*{box-sizing:border-box}
+:root{--ice:#8bf7ea;--dim:#98b0c7;--hair:#c6ecff38;--type:Consolas,monospace}
+body{margin:0;color:#eaf5ff;background:#030711;font:14px 'Microsoft YaHei UI',sans-serif;user-select:none;overflow:hidden}
+canvas,.veil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#sky{pointer-events:auto;touch-action:none;cursor:grab}
+#sky:active{cursor:grabbing}
+.veil{background:linear-gradient(#030711e6,transparent 20%,transparent 74%,#010611f5 94%),linear-gradient(90deg,#030711de,#03071170 21%,transparent 35%)}
+header,footer,aside,article,#read,#tag,#cal{position:absolute;pointer-events:none;text-shadow:0 1px 6px #000,0 1px 12px #000}
+header,footer{left:3.4%;right:3.4%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:9.5%;top:0;border-bottom:1px solid var(--hair)}
+.brand{display:flex;align-items:center;gap:12px;font:bold 21px Arial;letter-spacing:-.7px}
+.brand small{font:13px 'Microsoft YaHei UI';letter-spacing:2px;color:#bbcfde;border-left:1px solid var(--hair);padding-left:16px;margin-left:5px}
+#mode{color:var(--ice);font-size:13px}
+#mode:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 10px;margin:0 9px 2px 0}
+aside{top:17%;left:4%;width:22%}
+.over,.latin,#tag,em,.sub{font:12px var(--type);color:var(--ice);letter-spacing:2.1px}
+h1{font-weight:400;font-size:clamp(48px,5.2vw,90px);letter-spacing:.14em;margin:12px 0 2px}
+.latin{letter-spacing:9px;font-size:19px;color:#daecff}
+article{left:4%;bottom:17%;width:21%;max-width:310px}
+#cam{display:none;width:100%;aspect-ratio:16/9;border:1px solid #6bd7d8a8;border-radius:4px;object-fit:cover;background:#071223}
+#tele{margin:12px 0;letter-spacing:1px;font:12px var(--type);color:#8befe5}
+h2{font-weight:500;font-size:18px;margin:12px 0 8px;letter-spacing:1px}
+#story{font-size:13px;color:#b6cbdf;line-height:1.85}
+#read{right:3.5%;top:14%;text-align:right;font:13px/1.9 var(--type);color:#add0df;letter-spacing:1px}
+#mag{font:30px var(--type);color:white}
+#tag{right:3.5%;bottom:16%;text-align:right;line-height:1.8}
+footer{border-top:1px solid var(--hair);bottom:0;height:11%;font-size:13px;color:#bdcee0}
+button{pointer-events:auto;border:1px solid #99c3d352;border-radius:24px;background:#0d1926db;color:#ecf7ff;padding:9px 15px;cursor:pointer;font:inherit;white-space:nowrap}
+button:hover,button.on{background:var(--ice);color:#001d22}
+#keys{display:flex;gap:7px}
+#cal{left:53%;top:16%;transform:translateX(-50%);background:#041423ed;border:1px solid #79e9ed75;border-radius:9px;padding:19px 28px;text-align:center;line-height:2.1;min-width:310px}
+#cal strong{color:var(--ice);font-size:20px}
+#bar{height:3px;background:var(--ice);margin-top:10px}
+.live #cam{display:block}.live article{width:26%;max-width:465px;bottom:14%}.live aside{top:14%}.live h1{font-size:min(4.5vw,8vh);margin:3px 0}
+.live #sky{cursor:default}
+@media(max-height:670px),(max-width:960px){.brand small,#tag,.sub,#story{display:none}footer{font-size:11px}button{padding:6px 9px}.live article{width:min(30%,56vh)}h1{font-size:40px}#read{font-size:11px}}
+@media(max-width:720px){footer{height:15%;flex-wrap:wrap;gap:4px}.brand{font-size:16px}#mode{font-size:10px}#keys{gap:4px}.over{font-size:9px}.latin{font-size:12px}aside{width:auto}article,.live article{bottom:18%;width:43%}#read{top:12%}#mag{font-size:19px}}
+#read,#tag{background:#040c16a8;box-shadow:0 0 22px 15px #040c16a8;border-radius:10px}
+#story{white-space:pre-line}
+.live article{background:#040c16ab;box-shadow:0 0 30px 18px #040c16ab}
+</style>
+<canvas id="sky"></canvas><canvas id="hud"></canvas><div class="veil"></div>
+<header><div class="brand"><svg width="35" height="35" viewBox="-21 -21 42 42" fill="none" stroke="#90f5ed" stroke-width="1.5"><circle r="12"/><ellipse rx="21" ry="5" transform="rotate(-30)"/><circle cx="14" cy="-11" r="2.4" fill="#a3fff6"/></svg>GestureLab<small>深空观测台</small></div><span id="mode">鼠标预览 · 本地渲染</span></header>
+<aside><div class="over">SOLAR SYSTEM　/　06</div><h1>土星</h1><div class="latin">SATURN</div></aside>
+<article><img id="cam" alt="等待相机画面"><div id="tele">RING SYSTEM　 /　 A · B · C</div><h2 id="title">可见光观测</h2><div id="story">翻转星环，观察近侧冰粒投下的阴影。<br>开启扫描，寻找 A 环与 B 环之间的暗缝。</div></article>
+<div id="read"><span id="mag"></span><br>ZOOM<br><span id="tilt"></span><br><span id="roll"></span></div>
+<div id="tag">ICE PARTICLES　/　096 000<br><span class="sub">三维示意 · 非实测影像</span></div>
+<div id="cal" hidden><strong id="step"></strong><div id="hint"></div>Enter 保存　 K 取消　 D 恢复默认<div id="bar"></div></div>
+<footer><div id="keys"></div><span id="help">拖动旋转　 ·　 滚轮缩放　 ·　 Shift 拖动平移　 ·　 单击切换扫描</span><span class="sub">R　复位</span></footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),sky=$('sky'),hud=$('hud'),ctx=hud.getContext('2d');
+const live=location.protocol==='http:'&&location.hostname==='127.0.0.1'&&/^\/[\w-]{32}\/$/.test(location.pathname);
+const gl=sky.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:false});
+if(!gl){$('help').textContent='请使用支持 WebGL 2 的 Edge 或 Chrome，并开启硬件加速';throw Error('WebGL2 unavailable')}
+const {min,max,sin,cos,abs,PI}=Math, clamp=(x,a,b)=>max(a,min(b,x));
+let view={},drag=null,last=0,fade=0,ending=false,active=false;
+function reset(){view={pitch:.38,angle:-.31,zoom:1,x:0,y:0,scan:false}}
+reset();
+function shader(type,source){
+ let s=gl.createShader(type);gl.shaderSource(s,'#version 300 es\nprecision highp float;\n'+source);gl.compileShader(s);
+ if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s
+}
+function program(v,f){
+ const p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,v));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);
+ if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p
+}
+const common=`
+uniform vec2 res,center,rot,tilt;
+uniform float radius,scan,t;
+const vec3 L=vec3(-.72,-.59,.364);
+float hash(vec2 p){
+ vec3 a=fract(p.xyx*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);
+ return fract((a.x+a.y)*a.z);
+}
+float shadow(vec3 a){float d=min(dot(a,L),0.);return smoothstep(.96,1.06,dot(a,a)-d*d);}
+`;
+const planet=program(`
+void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}`,common+`
+out vec4 pixel;
+float noise(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}
+float fbm(vec2 p){
+ float v=0.,w=.52;
+ for(int i=0;i<5;i++){v+=w*noise(p);p=mat2(1.7,1.1,-1.1,1.7)*p+.53;w*=.5;}
+ return v;
+}
+float stars(vec2 p,float n){
+ vec2 a=p*n,k=floor(a);
+ float q=hash(k);
+ vec2 d=fract(a)-.16-.68*vec2(hash(k-17.),hash(k+19.));
+ return smoothstep(.92,1.,q)*exp(-dot(d,d)*550.)*(.65+.35*cos(q*1223.+t));
+}
+float lines(float k){float r=abs(fract(k+.5)-.5);return 1.-smoothstep(.0,max(.001,fwidth(k)*1.25),r);}
+void main(){
+ vec2 pos=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);
+ vec2 uv=pos/res.y, p=(pos-center)/radius;
+ float rr=dot(p,p),r=sqrt(rr);
+ vec2 tangent=vec2(-rot.y,rot.x);
+ float u=dot(p,rot),v=dot(p,tangent),sp=tilt.y,cp=tilt.x;
+ float s=abs(sp)<.001?.001:sp;
+ vec3 N=vec3(-tangent*cp,sp);
+ vec3 col=vec3(0.);
+ float z=-10.;
+ if(rr>=1.){
+   vec2 sk=uv+.012*rot+.015*tilt;
+   float f=fbm(sk*4.1);
+   float neb=pow(f,3.)*exp(-pow(abs(uv.y+.35*uv.x-.84)*2.9,2.));
+   col=vec3(.008,.015,.039)+mix(vec3(.21,.16,.33),vec3(.07,.4,.61),f)*neb*1.24;
+   col+=vec3(.60,.81,1.)*(stars(sk,47.)+.65*stars(sk*1.08,97.)+.36*stars(sk,179.));
+   float sunlight=max(0.,dot(p/r,L.xy));
+   col+=mix(vec3(.7,.4,.2),vec3(.09,.64,.86),scan)*sunlight*exp(-4.*(r-1.))*.33;
+   col+=vec3(.38,.69,1.)*exp(-38.*(r-1.))*(.18+sunlight);
+   vec2 d=p-vec2(-.785,-.657);
+   float flare=1./(.007+dot(d,d)*3.)*.006;
+   col+=mix(vec3(1.,.77,.43),vec3(.25,.85,1.),scan)*(flare+.27*exp(-abs(d.y)*220.-abs(d.x)*2.6));
+ }else{
+   z=sqrt(1.-rr);
+   vec3 a=vec3(p,z);
+   float lat=dot(a,N),lon=atan(u,z*cp+v*sp);
+   float w=fbm(vec2(u*5.+z*2.,lat*40.));
+   float h=lat+.010*(w-.5)+.003*sin(u*8.+lat*24.);
+   float bands=.58+.16*sin(h*17.)+.11*sin(h*41.)+.07*cos(h*112.)+.17*noise(vec2(h*145.,2.))+.045*sin(h*560.);
+   vec3 body=mix(vec3(.54,.32,.19),vec3(1.2,1.034,.77),bands);
+   body=mix(body,vec3(.95,.87,.67),.33*smoothstep(.1,.0+1.,cos(h*28.)));
+   body=mix(body,vec3(.25,.37,.41),.76*smoothstep(.72,1.,abs(h)));
+   float incidence=dot(a,L),light=pow(max(0.,incidence),.64),d=-lat/dot(N,L);
+   float reach=length(a+d*L);
+   if(d>0.&&reach>1.23&&reach<2.31)light*=reach<1.53?.83:(reach>1.95&&reach<2.02?.96:.44);
+   col=body*(.047+light*1.12)+vec3(.001,.01,.036);
+   float grid=max(lines(asin(lat)*5.73),lines(lon*5.73));
+   col=mix(col,col*vec3(.24,.65,.92)+vec3(.08,.63,.72)*(.29*grid+.17*exp(-abs(lat-sin(.65*t)) *90.)),scan);
+   col+=vec3(.31,.63,.9)*pow(1.-z,3.3)*(.33+max(0.,incidence));
+   col+=vec3(1.,.86,.64)*pow(max(0.,incidence),6.)*.145;
+ }
+ float rz=v*cp/s,rho=length(vec2(u,v/s));
+ if(rho>1.21&&rho<2.325&&rz>z){
+   float f=hash(vec2(floor(rho*2400.),1.));
+   float bands=.64+.125*sin(rho*34.)+.085*cos(rho*193.)+.08*cos(rho*932.)+.19*f;
+   float density=rho<1.53?.24:(rho<1.95?.94:(rho<2.02?.016:.72));
+   if(abs(rho-2.22)<.007)density*=.14;
+   density*=smoothstep(1.21,1.25,rho)*(1.-smoothstep(2.29,2.325,rho));
+   float sh=shadow(vec3(p,rz));
+   vec3 ice=mix(vec3(.97,.875,.72),vec3(.12,.76,.87),scan)*bands*(.15+.85*sh)*(.96+.18*rz);
+   ice+=vec3(.14,.19,.22)*f;
+   col=mix(col,ice,density);
+   float marker=min(abs(rho-1.95),abs(rho-2.02));
+   col+=scan*vec3(.3,1.,.88)*(.82*exp(-marker*170.)+.19*exp(-marker*28.));
+ }
+ col+=(hash(pos)-.5)*.013;
+ pixel=vec4(col,1.);
+}`);
+const dust=program(common+`
+out vec4 pigment;
+void main(){
+ float i=float(gl_VertexID);
+ vec2 key=vec2(mod(i,256.),floor(i/256.));
+ float a=hash(key),b=hash(key+7.),q=hash(key+16.),f=hash(key-37.);
+ float rho=1.245+1.064*b;
+ float orbit=a*6.283185+t*.085/pow(rho,1.5);
+ float h=(q-.5)*(.012+.135*pow(f,12.));
+ float u=rho*cos(orbit),d=rho*sin(orbit),v=d*tilt.y-h*tilt.x,z=d*tilt.x+h*tilt.y;
+ vec2 p=rot*u+vec2(-rot.y,rot.x)*v;
+ vec2 clip=(center+radius*p)/res*2.-1.;
+ float nearSide=smoothstep(-2.,2.2,z);
+ float glint=pow(f,24.)*(.55+.45*cos(2.*t+2412.*q));
+ float strength=(.24+glint)*(.42+nearSide)*(.14+.86*shadow(vec3(p,z)));
+ if(rho<1.53)strength*=.41;
+ if((rho>1.95&&rho<2.02)||abs(rho-2.22)<.007 || (dot(p,p)<1.&&z<0.))strength=0.;
+ pigment=vec4(mix(vec3(1.,.86,.68),vec3(.23,.93,1.),scan),strength);
+ gl_Position=vec4(clip.x,-clip.y,0.,1.);
+ gl_PointSize=clamp((.6+1.1*q+3.7*glint)*(.6+.86*nearSide)*radius/192.,1.,10.);
+}`,`
+in vec4 pigment;
+out vec4 color;
+void main(){
+ float r=length(gl_PointCoord-.5);
+ color=vec4(pigment.rgb,pigment.a*(1.-smoothstep(.0,.5,r)));
+}`);
+const uniforms=[planet,dust].map(p=>Object.fromEntries(['res','center','rot','tilt','radius','t','scan'].map(k=>[k,gl.getUniformLocation(p,k)])));
+function resize(){
+ const d=min(devicePixelRatio,1920/innerWidth,1200/innerHeight);
+ sky.width=hud.width=Math.round(innerWidth*d);sky.height=hud.height=Math.round(innerHeight*d);
+ gl.viewport(0,0,sky.width,sky.height)
+}
+resize();onresize=resize;
+function paint(time){
+ requestAnimationFrame(paint);
+ if(time-last<15||document.hidden)return;
+ const dt=min(.1,(time-last)*.001);last=time;
+ fade=clamp(fade+(view.scan?1:-1)*dt*3.3,0,1);
+ const w=sky.width,h=sky.height,compact=w/h<1.1;
+ const cx=w*((compact?.515:.62)+view.x),cy=h*(.48+view.y);
+ const radius=min(w*(compact?.188:.153),h*.28)*view.zoom;
+ const ca=cos(view.angle),sa=sin(view.angle),sp=sin(view.pitch),cp=cos(view.pitch);
+ for(const [j,prog] of [planet,dust].entries()){
+   gl.useProgram(prog);const a=uniforms[j];
+   gl.uniform2f(a.res,w,h);gl.uniform2f(a.center,cx,cy);gl.uniform2f(a.rot,ca,sa);gl.uniform2f(a.tilt,cp,sp);
+   gl.uniform1f(a.radius,radius);gl.uniform1f(a.scan,fade);gl.uniform1f(a.t,time/1000);
+   if(!j){gl.disable(gl.BLEND);gl.drawArrays(gl.TRIANGLES,0,3)}
+   else{gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.drawArrays(gl.POINTS,0,96000)}
+ }
+ ctx.clearRect(0,0,w,h);ctx.save();
+ const scale=w/innerWidth;
+ ctx.lineWidth=scale;ctx.font='bold '+Math.round(12*scale)+'px Consolas, monospace';
+ // Optical reticle centred on the camera, independent of planet roll.
+ ctx.strokeStyle='#b6f2f660';ctx.beginPath();
+ for(let i=-4;i<=4;i++){
+   let x=.62*w+i*19*scale,y=h*.142;
+   ctx.moveTo(x,y);ctx.lineTo(x,y+(i%4?4:9)*scale)
+ }
+ ctx.stroke();
+ if(fade>.01){
+   ctx.globalAlpha=fade;
+   let choices=[];
+   for(let i=0;i<120;i++){
+     const a=i*2*PI/120,u=1.985*cos(a),v=1.985*sin(a)*sp;
+     let x=cx+radius*(ca*u-sa*v),y=cy+radius*(sa*u+ca*v);
+     if(x>w*.34&&x<w*.92&&y>h*.23&&y<h*.75&&(x<w*.84||y>h*.34)&&(u*u+v*v>1||sin(a)>0))choices.push({x,y,score:Math.hypot(x-w*.76,y-h*.64)})
+   }
+   if(choices.length){
+     let {x,y}=choices.sort((a,b)=>a.score-b.score)[0];
+     let side=x>w*.62?-1:1, offset=y>h*.48?-1:1;
+     ctx.translate(x,y);ctx.scale(scale,scale);
+     ctx.strokeStyle='#95ffed';ctx.beginPath();ctx.arc(0,0,6,0,PI*2);ctx.stroke();
+     ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(side*42,offset*54);ctx.lineTo(side*197,offset*54);ctx.stroke();
+     let tx=side>0?42:-197,ty=offset*54-41;
+     ctx.fillStyle='#051724ee';ctx.fillRect(tx,ty,155,40);
+     ctx.fillStyle='#abfff2';ctx.fillText('CASSINI DIVISION',tx+10,ty+16);
+     ctx.fillStyle='#dcf5ff';ctx.fillText('卡西尼缝  ≈ 4,700 km',tx+10,ty+32)
+   }
+ }
+ ctx.restore();
+ const set=(k,v)=>{if($(k).textContent!==v)$(k).textContent=v};
+ set('mag',Math.round(view.zoom*100)+'%');set('tilt','TILT  '+(view.pitch*180/PI).toFixed(1)+'°');set('roll','ROLL  '+(view.angle*180/PI%360).toFixed(1)+'°');
+ if(!live){
+   set('title',view.scan?'星环扫描 · 卡西尼缝':'可见光观测');
+   set('story',view.scan?'青色线条标出 A 环与 B 环的分界。放大观察暗缝边缘的颗粒。':'翻转星环，观察环带与行星的交错阴影。开启扫描，寻找 A 环与 B 环之间的暗缝。');
+   $('natural').classList.toggle('on',!view.scan);$('scan').classList.toggle('on',view.scan)
+ }
+}
+function button(k,label,fn){let b=document.createElement('button');b.id=k;b.textContent=label;b.onclick=()=>{b.blur();fn()};$('keys').append(b)}
+let queue=[],stamp=-1;
+function command(v){if(v=='exit'||v=='pause')queue=[];queue.push(v)}
+function stop(){
+ ending=true;active=false;$('cam').removeAttribute('src');$('mode').textContent='连接已关闭';
+ $('title').textContent='观测结束';$('story').textContent='重新运行 saturn.cmd 可继续';$('cal').hidden=true;$('keys').replaceChildren()
+}
+async function poll(){
+ const cmd=queue.shift()||'frame';
+ try{
+   const resp=await fetch(cmd,{method:'POST',cache:'no-store',signal:AbortSignal.timeout(2200)});
+   if(!resp.ok)throw Error(resp.status);
+   const v=await resp.json();
+   if(cmd==='exit'){stop();return}
+   view=v;active=v.enabled;
+   if(v.stamp!==stamp&&v.image){$('cam').src='data:image/jpeg;base64,'+v.image;stamp=v.stamp}
+   $('mode').textContent=(v.enabled?'手势已启用':v.guide?'操作区校准':'手势暂停')+'　·　'+(v.personal?'个人范围':'默认范围');
+   $('tele').textContent='YOLO26m   /   '+(v.fps||0)+' FPS   /   '+(v.scan?'SCAN':'VIS');
+   $('title').textContent=v.error||v.hint;
+   $('play').textContent=active?'暂停':'启用';$('play').classList.toggle('on',active);
+   $('cal').hidden=!v.guide;
+   if(v.guide){$('step').textContent=v.hint;$('hint').textContent=v.guide.hint;$('bar').style.width=v.guide.progress*100+'%'}
+ }catch(e){stop();return}
+ if(!ending)setTimeout(poll,document.hidden?400:18)
+}
+if(live){
+ document.body.classList.add('live');$('mode').textContent='相机启动中';$('title').textContent='连接本机检测器';
+ $('help').textContent='空格 启停　 K 校准　 Enter 保存　 D 默认　 Esc 退出';
+ $('story').textContent='单掌旋转 · 停稳握拳切换扫描 · V 微调\n双掌开合缩放，同向平移。';
+ for(let [k,label,cmd] of [['play','启用','toggle'],['k','校准','guide'],['home','复位','reset'],['exit','退出','exit']])button(k,label,()=>command(cmd));
+ window.addEventListener('blur',()=>command('pause'));
+ window.addEventListener('pagehide',()=>{if(!ending)navigator.sendBeacon('exit')});
+ window.addEventListener('keydown',e=>{
+   const k=({' ':'toggle',k:'guide',enter:'save',d:'default',r:'reset',escape:'exit'})[e.key.toLowerCase()];
+   if(k){e.preventDefault();if(!e.repeat)command(k)}
+ });
+ poll()
+}else{
+ button('natural','自然光',()=>view.scan=false);button('scan','星环扫描',()=>view.scan=true);button('home','还原',reset);
+ sky.onpointerdown=e=>{sky.setPointerCapture(e.pointerId);drag={...view,s:e.clientX,t:e.clientY,pan:e.shiftKey,moved:false}};
+ sky.onpointermove=e=>{
+   if(!drag)return;
+   let dx=e.clientX-drag.s,dy=e.clientY-drag.t;
+   if(Math.hypot(dx,dy)<4&&!drag.moved)return;
+   drag.moved=true;
+   if(drag.pan){view.x=clamp(drag.x+dx/innerWidth,-.31,.22);view.y=clamp(drag.y+dy/innerHeight,-.32,.32)}
+   else{view.angle=drag.angle+dx*.005;view.pitch=clamp(drag.pitch+dy*.005,-1.49,1.49)}
+ };
+ sky.onpointerup=()=>{if(drag&&!drag.moved)view.scan=!view.scan;drag=null};
+ sky.onpointercancel=()=>drag=null;
+ sky.onwheel=e=>{e.preventDefault();view.zoom=clamp(view.zoom*Math.exp(-e.deltaY*.001),.5,2.65)};
+ window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r')reset()})
+}
+requestAnimationFrame(paint)
+</script></html>

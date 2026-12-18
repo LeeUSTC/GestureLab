@@ -1,0 +1,6 @@
+# Install matching torch==2.11.0 and torchvision==0.26.0 from the cu128 wheel index first.
+ultralytics==8.4.236
+opencv-python==5.1.0.95
+polars==1.32.3
+pillow==12.2.0
+numpy==2.4.4

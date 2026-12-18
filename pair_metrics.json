@@ -1,0 +1,32 @@
+{
+  "data": "HaGRIDv2 val synthetic pairs, distinct people per pair",
+  "seed": 20261215,
+  "weights_sha256": "68c785fbfcc8a1e5bf7532f889ec2726e00fa3fce5f723a34a52250a80bd3e3a",
+  "canvas": [
+    1280,
+    720
+  ],
+  "imgsz": 640,
+  "fp16": true,
+  "predict_conf": 0.45,
+  "required_count": 2,
+  "min_conf": 0.65,
+  "match_iou": 0.5,
+  "counts": {
+    "palm+palm": {
+      "total": 100,
+      "both_matched": 98,
+      "two_strong_palms": 98
+    },
+    "palm+peace": {
+      "total": 50,
+      "both_matched": 47,
+      "two_strong_palms": 0
+    },
+    "palm+fist": {
+      "total": 50,
+      "both_matched": 49,
+      "two_strong_palms": 0
+    }
+  }
+}
